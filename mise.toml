@@ -1,0 +1,72 @@
+min_version = "2026.12.0"
+
+# Python 버전은 retrieval/.python-version을 따라 uv가 관리한다.
+[tools]
+uv = "0.14.0"
+go = "1.27.5"
+actionlint = "1.7.12"
+
+[settings]
+lockfile = true
+
+[tasks.setup]
+description = "의존성 설치"
+run = ["uv sync --locked --project retrieval", "go -C harness mod download"]
+
+[tasks.check]
+description = "전체 검사"
+depends = ["check:*"]
+
+[tasks."check:contracts"]
+description = "OpenAPI 규격이 코드와 일치하고 유효한지 검사"
+dir = "retrieval"
+run = [
+  "uv run --locked python scripts/export_openapi.py --check",
+  "uv run --locked openapi-spec-validator ../contracts/retrieval.openapi.yaml",
+]
+
+[tasks."check:retrieval"]
+description = "Python lint, 포맷, 타입, 테스트"
+dir = "retrieval"
+run = [
+  "uv run --locked ruff check .",
+  "uv run --locked ruff format --check .",
+  "uv run --locked ty check --error-on-warning",
+  "uv run --locked pytest",
+]
+
+[tasks."check:harness"]
+description = "Go 포맷, vet, 테스트, 빌드"
+dir = "harness"
+run = [
+  'files=$(gofmt -l .); if [ -n "$files" ]; then echo "gofmt 필요:"; echo "$files"; exit 1; fi',
+  "go vet ./...",
+  "go test -race ./...",
+  "go build ./...",
+]
+
+[tasks."check:ci"]
+description = "GitHub Actions 파일 검사"
+run = "actionlint"
+
+[tasks.contracts]
+description = "FastAPI 코드에서 OpenAPI 규격 생성"
+dir = "retrieval"
+run = "uv run --locked python scripts/export_openapi.py"
+
+[tasks.fmt]
+description = "코드 포맷"
+run = [
+  "cd retrieval && uv run --locked ruff check --fix . && uv run --locked ruff format .",
+  "cd harness && gofmt -w .",
+]
+
+[tasks."dev:retrieval"]
+description = "검색 서버 실행 (포트: RETRIEVAL_PORT, 기본 8000)"
+dir = "retrieval"
+run = 'uv run --locked uvicorn legal_retrieval.app:app --reload --port "${RETRIEVAL_PORT:-8000}"'
+
+[tasks."run:harness"]
+description = "하네스 실행"
+dir = "harness"
+run = "go run ./cmd/legal-agent"
