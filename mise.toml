@@ -41,6 +41,16 @@ run = [
   "uv run --locked pytest",
 ]
 
+[tasks."check:evals"]
+description = "평가 도구 lint, 포맷, 타입, 테스트 (점수는 재지 않음)"
+dir = "retrieval"
+run = [
+  "uv run --locked ruff check --config pyproject.toml ../evals",
+  "uv run --locked ruff format --check --config pyproject.toml ../evals",
+  "uv run --locked ty check --error-on-warning --extra-search-path ../evals ../evals",
+  "uv run --locked pytest ../evals",
+]
+
 [tasks."check:harness"]
 description = "Go 포맷, vet, 테스트, 빌드"
 dir = "harness"
@@ -81,10 +91,15 @@ description = "현행 헌법을 다시 받아 데이터 파일 갱신"
 dir = "retrieval"
 run = "uv run --locked python scripts/fetch_constitution.py"
 
+[tasks.eval]
+description = "검색 평가 실행: mise run eval <결과 이름> (검색 서버가 켜져 있어야 함)"
+dir = "retrieval"
+run = "uv run --locked python ../evals/run.py"
+
 [tasks.fmt]
 description = "코드 포맷"
 run = [
-  "cd retrieval && uv run --locked ruff check --fix . && uv run --locked ruff format .",
+  "cd retrieval && uv run --locked ruff check --fix . && uv run --locked ruff format . && uv run --locked ruff check --fix --config pyproject.toml ../evals && uv run --locked ruff format --config pyproject.toml ../evals",
   "cd harness && gofmt -w .",
   "cd web && npm run format",
 ]

@@ -24,11 +24,15 @@ checkpoint: ruff·vet·oxlint ✓ · ty·tsc ✓ · format ✓ · pytest·go tes
 - [x] T1.5 웹의 타입, lint, 포맷, 테스트, 빌드 검사를 전체 검사와 CI에 넣는다 · covers: R6 · files: `mise.toml`, `mise.lock`, `.github/workflows/ci.yml`, `docs/agents/tk-workflow.md` · verify: `mise run check` · accept: 전체 검사가 웹을 포함해 통과한다 · evidence: `mise run check` → 웹을 포함해 통과
 
 ## Slice 2: 검색 품질을 기록한다
+checkpoint: ruff ✓ · ty ✓ · format ✓ · pytest ✓ · 2026-12-26 20:26
+audit: ✓ · R8 평가 실행 ✓ · 2026-12-26 20:26
 
 ### Backend
+cleanup: 정리할 것 없음 · 2026-12-26 20:26
+checkpoint: ruff ✓ · ty ✓ · format ✓ · pytest ✓ · 2026-12-26 20:26
 
-- [ ] T2.1 정답 조문을 표시한 질문 10개를 만든다 · covers: R8 · files: `evals/constitution.json` · verify: `mise run check` · accept: 일상어, 법률 용어, 전문에 관한 질문이 섞여 있고, 모든 정답 ID가 데이터에 있다
-- [ ] T2.2 검색 API로 평가를 실행하고 결과를 파일로 남긴다 · covers: R8 · files: `evals/run.py`, `evals/results/`, `mise.toml` · verify: 평가 실행 · accept: Recall@5, MRR, 문항별로 찾은 조문과 놓친 조문이 남고, LLM 키 없이 실행된다
+- [x] T2.1 정답 조문을 표시한 질문 10개를 만든다 · covers: R8 · files: `evals/constitution.json` · verify: `mise run check` · accept: 일상어, 법률 용어, 전문에 관한 질문이 섞여 있고, 모든 정답 ID가 데이터에 있다 · evidence: `mise run check` → 통과, 정답 ID가 모두 데이터에 있음 (일상어 5, 법률 용어 4, 전문 1)
+- [x] T2.2 검색 API로 평가를 실행하고 결과를 파일로 남긴다 · covers: R8 · files: `evals/run.py`, `evals/results/`, `mise.toml` · verify: 평가 실행 · accept: Recall@5, MRR, 문항별로 찾은 조문과 놓친 조문이 남고, LLM 키 없이 실행된다 · evidence: `mise run eval bm25-bigram` → Recall@5 0.80, MRR 0.75, 다시 실행해도 같음
 
 ## Slice 3: 조문을 인용해 답하거나 근거가 없다고 알린다
 checkpoint: ruff·vet·oxlint ✓ · ty·tsc ✓ · format ✓ · pytest·go test·vitest ✓ · 2026-12-26 19:54
@@ -47,3 +51,5 @@ checkpoint: ruff·vet·oxlint ✓ · ty·tsc ✓ · format ✓ · pytest·go tes
 
 - [x] T3.3 답변 문장에 인용 번호를 붙이고, 근거 없음과 LLM 오류를 구분해 보여준다 · covers: R3, R5, R6, R7 · files: `web/` · verify: `mise run check`와 브라우저 확인 · accept: 인용 번호를 마우스나 키보드로 선택하면 번호가 강조되고 오른쪽 패널에 원문이 열리며, 근거 없음과 오류의 안내가 다르다 · evidence: `mise run check` → vitest 11개 통과 · 브라우저(가짜 OpenAI 서버) → 인용 강조와 원문 패널, 근거 없음 안내, 키 없음 오류 안내 확인
 - [x] T3.4 실제 모델로 확인하고 README를 갱신한다 · covers: R3, R5 · files: `README.md` · verify: 브라우저 확인 · accept: 탄핵소추 질문은 3분의 2 이상과 제65조로 답하고, 대통령 월급 질문은 근거 없음이 나오며, README대로 실행할 수 있다 · evidence: 실제 `gpt-6-luna` → 탄핵소추 3번 모두 3분의 2 이상과 제65조, 대통령 월급 4번 모두 근거 없음 (검색어 추가 뒤에는 10번 중 8번, 2번은 "규정되어 있지 않다"고 답함) · 브라우저에서 답변, 원문 패널, 근거 없음 확인
+
+cleanup (final): 정리할 것 없음 · 2026-12-26 20:26

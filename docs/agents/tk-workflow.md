@@ -19,7 +19,7 @@
 |---|---|---|
 | DOC | 법령·판례 수집, 파싱, 정규화, 청킹 | retrieval |
 | RET | 색인, 키워드·벡터 검색, 재정렬 | retrieval |
-| EVAL | 검색 및 답변 품질 평가 | evals (예정) |
+| EVAL | 검색 및 답변 품질 평가 | evals |
 | AGENT | 에이전트 루프, 근거 기반 답변 생성, 인용 검증 | harness |
 | API | OpenAPI 규격 | contracts |
 | WEB | 채팅 및 근거 원문 확인 | web |
