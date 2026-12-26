@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 SOURCE = "법제처 국가법령정보센터"
 CONSTITUTION_PATH = Path(__file__).parent / "data" / "constitution.json"
+_CONSTITUTION_IDS = ["constitution:preamble", *(f"constitution:{n}" for n in range(1, 131))]
 
 _CIRCLED_NUMBERS = {chr(ord("①") + index): index + 1 for index in range(20)}
 _ARTICLE_HEAD = re.compile(r"^제\d+조(?:의\d+)?(?:\([^)]*\))?\s*")
@@ -56,8 +57,27 @@ class Law(BaseModel):
     provisions: list[Provision]
 
 
-def load_constitution() -> Law:
-    return Law.model_validate_json(CONSTITUTION_PATH.read_bytes())
+def load_constitution(path: Path = CONSTITUTION_PATH) -> Law:
+    law = Law.model_validate_json(path.read_bytes())
+    _check_constitution(law)
+    return law
+
+
+def save_constitution(law: Law, path: Path = CONSTITUTION_PATH) -> None:
+    """검사를 통과한 헌법만 저장한다. 도중에 멈춰도 기존 파일은 온전히 남는다."""
+    _check_constitution(law)
+    path.parent.mkdir(exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(law.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _check_constitution(law: Law) -> None:
+    ids = [item.id for item in law.provisions]
+    if ids != _CONSTITUTION_IDS:
+        raise ProvisionError(
+            f"헌법은 전문과 제1조~제130조가 순서대로 하나씩 있어야 합니다: {len(ids)}개"
+        )
 
 
 def parse_law(root: ET.Element, law_id: str) -> Law:
@@ -77,6 +97,8 @@ def parse_law(root: ET.Element, law_id: str) -> Law:
             headings[level] = content
         else:
             raise ProvisionError(f"알 수 없는 제목입니다: {content[:30]}")
+    if not provisions:
+        raise ProvisionError("응답에 조문이 없습니다")
     return Law(
         id=law_id,
         title=_required(root, "기본정보/법령명_한글"),
@@ -129,6 +151,8 @@ def _parse_article(element: ET.Element, law_id: str, heading: str) -> Provision:
                     units=_parse_items(paragraph, paragraph_id),
                 )
             )
+        elif text := _text(paragraph, "항내용"):
+            raise ProvisionError(f"{article_id}: 번호 없는 항에 내용이 있습니다: {text[:30]}")
         else:
             units.extend(_parse_items(paragraph, f"{article_id}:0"))
     return Provision(

@@ -1,5 +1,6 @@
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -9,6 +10,7 @@ from legal_retrieval.provisions import (
     Unit,
     load_constitution,
     parse_law,
+    save_constitution,
 )
 
 
@@ -90,6 +92,9 @@ def test_branch_articles_and_items_under_paragraphs_get_their_own_ids() -> None:
     [
         entry("1", "전문", "알 수 없는 제목"),
         entry("1", "조문", ""),
+        "",
+        entry("0", "전문", "전문만 있는 응답"),
+        entry("1", "조문", "제1조", "<항><항내용>번호 없는 본문</항내용></항>"),
         entry("1", "조문", "제1조", "<항><항번호>가</항번호><항내용>내용</항내용></항>"),
         entry("0", "전문", "첫 번째 전문") + entry("0", "전문", "두 번째 전문"),
     ],
@@ -97,3 +102,28 @@ def test_branch_articles_and_items_under_paragraphs_get_their_own_ids() -> None:
 def test_unexpected_structure_is_an_error(broken: str) -> None:
     with pytest.raises(ProvisionError):
         parse_law(law(broken), "test")
+
+
+def test_saved_constitution_can_be_loaded_again(tmp_path: Path) -> None:
+    path = tmp_path / "constitution.json"
+    constitution = load_constitution()
+
+    save_constitution(constitution, path)
+
+    assert load_constitution(path) == constitution
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_incomplete_constitution_is_neither_saved_nor_loaded(tmp_path: Path) -> None:
+    path = tmp_path / "constitution.json"
+    path.write_text("기존 파일", encoding="utf-8")
+    constitution = load_constitution()
+    incomplete = constitution.model_copy(update={"provisions": constitution.provisions[:-1]})
+
+    with pytest.raises(ProvisionError):
+        save_constitution(incomplete, path)
+    assert path.read_text(encoding="utf-8") == "기존 파일"
+
+    path.write_text(incomplete.model_dump_json(), encoding="utf-8")
+    with pytest.raises(ProvisionError):
+        load_constitution(path)

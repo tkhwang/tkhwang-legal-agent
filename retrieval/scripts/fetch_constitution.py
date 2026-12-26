@@ -4,7 +4,7 @@ import os
 import sys
 
 from legal_retrieval.law_api import LawApi, LawApiError
-from legal_retrieval.provisions import CONSTITUTION_PATH, ProvisionError, parse_law
+from legal_retrieval.provisions import ProvisionError, parse_law, save_constitution
 
 
 def main() -> int:
@@ -12,11 +12,10 @@ def main() -> int:
         api = LawApi(os.environ.get("LAW_API_OC", ""))
         root = api.get_current_law(api.find_current_law_id("대한민국헌법"))
         law = parse_law(root, "constitution")
+        save_constitution(law)
     except (LawApiError, ProvisionError) as error:
         print(f"헌법 수집 실패: {error}", file=sys.stderr)
         return 1
-    CONSTITUTION_PATH.parent.mkdir(exist_ok=True)
-    CONSTITUTION_PATH.write_text(law.model_dump_json(indent=2) + "\n", encoding="utf-8")
     print(f"{law.title} {len(law.provisions)}개 저장 (시행 {law.effective_date})")
     return 0
 

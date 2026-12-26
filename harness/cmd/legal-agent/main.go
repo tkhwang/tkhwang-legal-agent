@@ -41,12 +41,17 @@ func run() error {
 	if apiKey == "" {
 		log.Warn("OPENAI_API_KEY is not set, so questions cannot be answered")
 	}
+	if os.Getenv("OPENAI_BASE_URL") != "" {
+		log.Warn("OPENAI_BASE_URL is set, so the API key and questions go to that address instead of OpenAI")
+	}
 	model := cmp.Or(os.Getenv("OPENAI_MODEL"), defaultModel)
 	asker := ask.New(retrieval.New(retrievalURL, http.DefaultClient), llm.NewOpenAI(apiKey, model))
 	httpServer := &http.Server{
 		Addr:              cmp.Or(os.Getenv("HARNESS_ADDR"), "127.0.0.1:8080"),
 		Handler:           server.New(asker, askTimeout, log),
 		ReadHeaderTimeout: 5 * time.Second,
+		// Covers the request body only. Writing an answer may take up to askTimeout.
+		ReadTimeout: 10 * time.Second,
 	}
 
 	failed := make(chan error, 1)

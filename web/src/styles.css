@@ -56,6 +56,20 @@ button {
     'form panel' auto / minmax(0, 1fr) minmax(320px, 420px);
 }
 
+.page {
+  display: contents;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .app-header {
   grid-area: header;
   padding: 12px 24px;
@@ -201,6 +215,12 @@ button {
   cursor: default;
 }
 
+.form-error {
+  margin-block: 8px 0;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
 .disclaimer {
   margin-block: 8px 0;
   color: var(--muted);
@@ -278,6 +298,7 @@ button {
   padding-left: 16px;
 }
 
+/* 너비를 바꾸면 useNarrowScreen.ts도 고친다. */
 @media (max-width: 900px) {
   .app.panel-open {
     grid-template:

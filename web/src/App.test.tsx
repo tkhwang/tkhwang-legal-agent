@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import { App } from './App';
 import type { AskResponse, Provision } from './api';
+import { stubScreen } from './test-screen';
 
 const article65: Provision = {
   id: 'constitution:65',
@@ -110,6 +111,68 @@ test('키보드로 인용을 열고, Escape로 닫으면 그 번호로 초점이
 
   expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   expect(citation).toHaveFocus();
+});
+
+test('좁은 화면에서는 패널 뒤를 막고, 초점이 패널 밖에 있어도 Escape로 닫는다', async () => {
+  stubScreen({ narrow: true });
+  stubFetch(async () => Response.json(answered));
+  render(<App />);
+  await submit('탄핵소추');
+  const citation = await screen.findByRole('button', { name: '인용 2: 대한민국헌법 제111조' });
+  const page = screen.getByRole('main').parentElement;
+  expect(page).not.toHaveAttribute('inert');
+
+  await userEvent.click(citation);
+  expect(page).toHaveAttribute('inert');
+  screen.getByRole('heading', { name: '대한민국헌법 제111조' }).blur();
+  expect(document.body).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  expect(page).not.toHaveAttribute('inert');
+  expect(citation).toHaveFocus();
+});
+
+test('넓은 화면에서는 패널을 연 채 질문할 수 있고, 입력 중 Escape는 패널을 닫지 않는다', async () => {
+  stubFetch(async () => Response.json(answered));
+  render(<App />);
+  await submit('탄핵소추');
+  await userEvent.click(
+    await screen.findByRole('button', { name: '인용 2: 대한민국헌법 제111조' }),
+  );
+
+  expect(screen.getByRole('main').parentElement).not.toHaveAttribute('inert');
+  await userEvent.type(screen.getByRole('textbox', { name: '질문' }), '다음{Escape}');
+
+  expect(screen.getByRole('complementary')).toBeVisible();
+});
+
+test('답변이 준비되면 화면 낭독기에 알린다', async () => {
+  stubFetch(async () => Response.json(answered));
+  render(<App />);
+
+  await submit('탄핵소추');
+
+  const notice = await screen.findByText('답변이 준비되었습니다.');
+  expect(notice.closest('[aria-live="polite"]')).not.toBeNull();
+});
+
+test('질문 길이는 서버처럼 공백을 뺀 글자 수로 세고, 넘으면 안내하고 막는다', async () => {
+  const fetchStub = stubFetch(async () => Response.json(noEvidence));
+  render(<App />);
+  const input = screen.getByRole('textbox', { name: '질문' });
+  const longest = '가'.repeat(499) + '😀';
+
+  fireEvent.change(input, { target: { value: longest + '가' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('500자 이하');
+  expect(screen.getByRole('button', { name: '질문하기' })).toBeDisabled();
+  await userEvent.type(input, '{Enter}');
+  expect(fetchStub).not.toHaveBeenCalled();
+
+  fireEvent.change(input, { target: { value: ` ${longest} ` } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  await userEvent.type(input, '{Enter}');
+  expect(fetchStub.mock.calls[0]?.[1].body).toBe(JSON.stringify({ question: longest }));
 });
 
 test('근거가 없으면 오류가 아닌 안내를 보여준다', async () => {

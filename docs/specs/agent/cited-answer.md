@@ -35,4 +35,5 @@
 
 - `OPENAI_API_KEY`: 필수. 로그와 응답에 남기지 않는다.
 - `OPENAI_MODEL`: 기본 `gpt-6-luna`
+- `OPENAI_BASE_URL`: SDK가 읽는 선택 설정. 값이 있으면 API 키와 질문을 OpenAI 대신 그 주소로 보내며, 시작 로그에 경고를 남긴다.
 - 질문과 응답을 OpenAI에 저장하지 않도록 요청한다(`store: false`).

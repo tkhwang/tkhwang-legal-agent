@@ -5,23 +5,31 @@ type Props = {
   /** 이번 답변에 인용된 조문 */
   provisions: Provision[];
   selected: Provision;
+  /** 패널이 화면을 덮고 있으면 초점이 어디에 있든 Escape로 닫는다. */
+  overlay: boolean;
   onSelect: (id: string) => void;
   onClose: () => void;
 };
 
-export function ProvisionPanel({ provisions, selected, onSelect, onClose }: Props) {
+export function ProvisionPanel({ provisions, selected, overlay, onSelect, onClose }: Props) {
+  const panel = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     title.current?.focus();
   }, [selected.id]);
 
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      if (overlay || panel.current?.contains(document.activeElement)) onClose();
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [overlay, onClose]);
+
   return (
-    <aside
-      className="panel"
-      aria-label="조문 원문"
-      onKeyDown={(event) => event.key === 'Escape' && onClose()}
-    >
+    <aside ref={panel} className="panel" aria-label="조문 원문">
       <header className="panel-header">
         <span>조문 원문</span>
         <button type="button" onClick={onClose} aria-label="패널 닫기">
