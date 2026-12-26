@@ -1,0 +1,156 @@
+# 직접 작성하는 규격. harness/internal/server와 함께 고친다.
+openapi: 3.1.0
+info:
+  title: Legal Agent Harness API
+  description: web이 호출하는 질문 API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      summary: 서비스 상태 확인
+      operationId: getHealth
+      responses:
+        '200':
+          description: 정상
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /api/ask:
+    post:
+      summary: 조문을 인용해 질문에 답하기
+      operationId: ask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AskRequest'
+      responses:
+        '200':
+          description: 인용이 있는 답변, 또는 조문에서 근거를 찾지 못했다는 결과
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AskResponse'
+        '400':
+          description: 잘못된 요청 (invalid_request, invalid_question)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: 검색 또는 LLM 오류 (retrieval_unavailable, llm_unavailable, llm_refused)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: 시간 초과 (timeout)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: ok
+    AskRequest:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AskResponse:
+      type: object
+      required: [status, sentences, provisions]
+      properties:
+        status:
+          type: string
+          enum: [answered, no_evidence]
+          description: no_evidence이면 sentences와 provisions가 비어 있다.
+        sentences:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sentence'
+        provisions:
+          type: array
+          description: 답변에 인용된 조문. 처음 인용된 순서다.
+          items:
+            $ref: '#/components/schemas/Provision'
+    Sentence:
+      type: object
+      required: [text, citations]
+      properties:
+        text:
+          type: string
+        citations:
+          type: array
+          description: provisions에 있는 조문의 id
+          items:
+            type: string
+    Provision:
+      type: object
+      description: 조 하나 또는 전문
+      required: [id, law_title, label, heading, effective_date, source, text, units]
+      properties:
+        id:
+          type: string
+          examples: ['constitution:65']
+        law_title:
+          type: string
+        label:
+          type: string
+          examples: [제65조]
+        heading:
+          type: string
+          description: 속한 장과 절. 전문은 빈 문자열이다.
+        effective_date:
+          type: string
+          format: date
+        source:
+          type: string
+        text:
+          type: string
+          description: 항이나 호 앞에 오는 원문. 없으면 빈 문자열이다.
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/Unit'
+    Unit:
+      type: object
+      description: 항 또는 호
+      required: [id, label, text, units]
+      properties:
+        id:
+          type: string
+          examples: ['constitution:65:2']
+        label:
+          type: string
+        text:
+          type: string
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/Unit'
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [invalid_request, invalid_question, retrieval_unavailable, llm_unavailable, llm_refused, timeout]
+            message:
+              type: string
+              description: 사용자에게 보여줄 안내

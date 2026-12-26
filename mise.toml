@@ -4,14 +4,19 @@ min_version = "2026.12.0"
 [tools]
 uv = "0.14.0"
 go = "1.27.5"
+node = "26.15.1"
 actionlint = "1.7.12"
+
+# 비밀값은 .env에만 둔다. 없으면 무시된다. 형식은 .env.example 참고.
+[env]
+_.file = { path = ".env", redact = true }
 
 [settings]
 lockfile = true
 
 [tasks.setup]
 description = "의존성 설치"
-run = ["uv sync --locked --project retrieval", "go -C harness mod download"]
+run = ["uv sync --locked --project retrieval", "go -C harness mod download", "npm ci --prefix web"]
 
 [tasks.check]
 description = "전체 검사"
@@ -23,6 +28,7 @@ dir = "retrieval"
 run = [
   "uv run --locked python scripts/export_openapi.py --check",
   "uv run --locked openapi-spec-validator ../contracts/retrieval.openapi.yaml",
+  "uv run --locked openapi-spec-validator ../contracts/harness.openapi.yaml",
 ]
 
 [tasks."check:retrieval"]
@@ -45,6 +51,17 @@ run = [
   "go build ./...",
 ]
 
+[tasks."check:web"]
+description = "TypeScript 타입, lint, 포맷, 테스트, 빌드"
+dir = "web"
+run = [
+  "npm run typecheck",
+  "npm run lint",
+  "npm run format:check",
+  "npm test",
+  "npm run build",
+]
+
 [tasks."check:ci"]
 description = "GitHub Actions 파일 검사"
 run = "actionlint"
@@ -54,11 +71,22 @@ description = "FastAPI 코드에서 OpenAPI 규격 생성"
 dir = "retrieval"
 run = "uv run --locked python scripts/export_openapi.py"
 
+[tasks."law:check"]
+description = "법제처 Open API 인증값과 IP 등록 확인"
+dir = "retrieval"
+run = "uv run --locked python scripts/check_law_api.py"
+
+[tasks."law:fetch"]
+description = "현행 헌법을 다시 받아 데이터 파일 갱신"
+dir = "retrieval"
+run = "uv run --locked python scripts/fetch_constitution.py"
+
 [tasks.fmt]
 description = "코드 포맷"
 run = [
   "cd retrieval && uv run --locked ruff check --fix . && uv run --locked ruff format .",
   "cd harness && gofmt -w .",
+  "cd web && npm run format",
 ]
 
 [tasks."dev:retrieval"]
@@ -66,7 +94,12 @@ description = "검색 서버 실행 (포트: RETRIEVAL_PORT, 기본 8000)"
 dir = "retrieval"
 run = 'uv run --locked uvicorn legal_retrieval.app:app --reload --port "${RETRIEVAL_PORT:-8000}"'
 
-[tasks."run:harness"]
-description = "하네스 실행"
+[tasks."dev:harness"]
+description = "하네스 서버 실행 (주소: HARNESS_ADDR, 기본 127.0.0.1:8080)"
 dir = "harness"
 run = "go run ./cmd/legal-agent"
+
+[tasks."dev:web"]
+description = "웹 개발 서버 실행 (하네스 주소: HARNESS_URL, 기본 http://127.0.0.1:8080)"
+dir = "web"
+run = "npm run dev"
