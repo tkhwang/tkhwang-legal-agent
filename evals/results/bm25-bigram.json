@@ -1,0 +1,244 @@
+{
+  "name": "bm25-bigram",
+  "run_at": "2026-12-26T20:26:02+09:00",
+  "dataset": "constitution.json",
+  "scores": {
+    "recall_at_5": 0.8,
+    "mrr": 0.7497
+  },
+  "questions": [
+    {
+      "type": "일상어",
+      "question": "대통령은 2번 할 수 있어?",
+      "expected": [
+        "constitution:70"
+      ],
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.05263157894736842,
+      "found": [],
+      "missed": [
+        "constitution:70"
+      ],
+      "ranks": {
+        "constitution:70": 19
+      },
+      "top_5": [
+        "constitution:77",
+        "constitution:76",
+        "constitution:67",
+        "constitution:81",
+        "constitution:66"
+      ]
+    },
+    {
+      "type": "일상어",
+      "question": "대통령 나이 제한이 있나?",
+      "expected": [
+        "constitution:67"
+      ],
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.1111111111111111,
+      "found": [],
+      "missed": [
+        "constitution:67"
+      ],
+      "ranks": {
+        "constitution:67": 9
+      },
+      "top_5": [
+        "constitution:37",
+        "constitution:66",
+        "constitution:70",
+        "constitution:68",
+        "constitution:75"
+      ]
+    },
+    {
+      "type": "일상어",
+      "question": "표현의 자유가 보장돼?",
+      "expected": [
+        "constitution:21"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "found": [
+        "constitution:21"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:21": 3
+      },
+      "top_5": [
+        "constitution:37",
+        "constitution:32",
+        "constitution:21",
+        "constitution:91",
+        "constitution:19"
+      ]
+    },
+    {
+      "type": "일상어",
+      "question": "대통령 탄핵에는 국회의원 몇 명이 찬성해야 하나?",
+      "expected": [
+        "constitution:65"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "found": [
+        "constitution:65"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:65": 1
+      },
+      "top_5": [
+        "constitution:65",
+        "constitution:130",
+        "constitution:67",
+        "constitution:47",
+        "constitution:63"
+      ]
+    },
+    {
+      "type": "일상어",
+      "question": "국회의원은 죄를 지어도 체포되지 않나?",
+      "expected": [
+        "constitution:44"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "found": [
+        "constitution:44"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:44": 1
+      },
+      "top_5": [
+        "constitution:44",
+        "constitution:46",
+        "constitution:43",
+        "constitution:45",
+        "constitution:51"
+      ]
+    },
+    {
+      "type": "법률 용어",
+      "question": "국회가 계엄의 해제를 요구하면 대통령은 따라야 하나?",
+      "expected": [
+        "constitution:77"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "found": [
+        "constitution:77"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:77": 1
+      },
+      "top_5": [
+        "constitution:77",
+        "constitution:53",
+        "constitution:47",
+        "constitution:76",
+        "constitution:81"
+      ]
+    },
+    {
+      "type": "법률 용어",
+      "question": "대통령이 궐위되면 후임자는 언제까지 선거하나?",
+      "expected": [
+        "constitution:68"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "found": [
+        "constitution:68"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:68": 1
+      },
+      "top_5": [
+        "constitution:68",
+        "constitution:71",
+        "constitution:67",
+        "constitution:65",
+        "constitution:90"
+      ]
+    },
+    {
+      "type": "법률 용어",
+      "question": "헌법재판소 재판관은 누가 임명하나?",
+      "expected": [
+        "constitution:111"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "found": [
+        "constitution:111"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:111": 1
+      },
+      "top_5": [
+        "constitution:111",
+        "constitution:112",
+        "constitution:113",
+        "constitution:107",
+        "constitution:8"
+      ]
+    },
+    {
+      "type": "법률 용어",
+      "question": "국무총리의 임명과 해임건의는 어떻게 이루어지나?",
+      "expected": [
+        "constitution:86",
+        "constitution:63"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "found": [
+        "constitution:86",
+        "constitution:63"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:86": 4,
+        "constitution:63": 1
+      },
+      "top_5": [
+        "constitution:63",
+        "constitution:87",
+        "constitution:94",
+        "constitution:86",
+        "constitution:88"
+      ]
+    },
+    {
+      "type": "전문",
+      "question": "헌법에 4·19가 나오나?",
+      "expected": [
+        "constitution:preamble"
+      ],
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "found": [
+        "constitution:preamble"
+      ],
+      "missed": [],
+      "ranks": {
+        "constitution:preamble": 1
+      },
+      "top_5": [
+        "constitution:preamble",
+        "constitution:6",
+        "constitution:19",
+        "constitution:111",
+        "constitution:107"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {"type": "일상어", "question": "대통령은 2번 할 수 있어?", "expected": ["constitution:70"]},
+  {"type": "일상어", "question": "대통령 나이 제한이 있나?", "expected": ["constitution:67"]},
+  {"type": "일상어", "question": "표현의 자유가 보장돼?", "expected": ["constitution:21"]},
+  {"type": "일상어", "question": "대통령 탄핵에는 국회의원 몇 명이 찬성해야 하나?", "expected": ["constitution:65"]},
+  {"type": "일상어", "question": "국회의원은 죄를 지어도 체포되지 않나?", "expected": ["constitution:44"]},
+  {"type": "법률 용어", "question": "국회가 계엄의 해제를 요구하면 대통령은 따라야 하나?", "expected": ["constitution:77"]},
+  {"type": "법률 용어", "question": "대통령이 궐위되면 후임자는 언제까지 선거하나?", "expected": ["constitution:68"]},
+  {"type": "법률 용어", "question": "헌법재판소 재판관은 누가 임명하나?", "expected": ["constitution:111"]},
+  {"type": "법률 용어", "question": "국무총리의 임명과 해임건의는 어떻게 이루어지나?", "expected": ["constitution:86", "constitution:63"]},
+  {"type": "전문", "question": "헌법에 4·19가 나오나?", "expected": ["constitution:preamble"]}
+]
