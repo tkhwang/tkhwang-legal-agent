@@ -15,10 +15,6 @@ type Client struct {
 	http    *http.Client
 }
 
-type Health struct {
-	Status string `json:"status"`
-}
-
 // Unit is a paragraph (항) or item (호) of a provision.
 type Unit struct {
 	ID    string `json:"id"`
@@ -42,27 +38,6 @@ type Hit struct {
 
 func New(baseURL string, httpClient *http.Client) *Client {
 	return &Client{baseURL: strings.TrimRight(baseURL, "/"), http: httpClient}
-}
-
-func (c *Client) Health(ctx context.Context) (Health, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/health", nil)
-	if err != nil {
-		return Health{}, fmt.Errorf("build health request: %w", err)
-	}
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return Health{}, fmt.Errorf("call retrieval: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return Health{}, fmt.Errorf("retrieval health: unexpected status %s", resp.Status)
-	}
-	var health Health
-	if err := json.NewDecoder(resp.Body).Decode(&health); err != nil {
-		return Health{}, fmt.Errorf("decode health response: %w", err)
-	}
-	return health, nil
 }
 
 // Search returns the provisions that match query, best first. No match is an empty result.

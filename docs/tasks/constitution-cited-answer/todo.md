@@ -52,4 +52,13 @@ checkpoint: ruff·vet·oxlint ✓ · ty·tsc ✓ · format ✓ · pytest·go tes
 - [x] T3.3 답변 문장에 인용 번호를 붙이고, 근거 없음과 LLM 오류를 구분해 보여준다 · covers: R3, R5, R6, R7 · files: `web/` · verify: `mise run check`와 브라우저 확인 · accept: 인용 번호를 마우스나 키보드로 선택하면 번호가 강조되고 오른쪽 패널에 원문이 열리며, 근거 없음과 오류의 안내가 다르다 · evidence: `mise run check` → vitest 11개 통과 · 브라우저(가짜 OpenAI 서버) → 인용 강조와 원문 패널, 근거 없음 안내, 키 없음 오류 안내 확인
 - [x] T3.4 실제 모델로 확인하고 README를 갱신한다 · covers: R3, R5 · files: `README.md` · verify: 브라우저 확인 · accept: 탄핵소추 질문은 3분의 2 이상과 제65조로 답하고, 대통령 월급 질문은 근거 없음이 나오며, README대로 실행할 수 있다 · evidence: 실제 `gpt-6-luna` → 탄핵소추 3번 모두 3분의 2 이상과 제65조, 대통령 월급 4번 모두 근거 없음 (검색어 추가 뒤에는 10번 중 8번, 2번은 "규정되어 있지 않다"고 답함) · 브라우저에서 답변, 원문 패널, 근거 없음 확인
 
-cleanup (final): 정리할 것 없음 · 2026-12-26 20:26
+## Fixes
+
+### Fixes
+cleanup: 정리할 것 없음 · 2026-12-26 20:29
+checkpoint: 전체 검사 ✓ · 2026-12-26 20:29
+
+- [x] F1 답변 문장을 쓴 뒤에 답변 가능 여부를 판정한다 · covers: R5 · evidence: 실제 모델 → 대통령 월급 20번 모두 근거 없음, 답이 있는 질문 29번 모두 답함
+- [x] F2 쓰지 않는 `retrieval.Client.Health`를 지운다 · evidence: `mise run check` → 통과
+
+cleanup (final): 쓰지 않는 코드 삭제 · 2026-12-26 20:29

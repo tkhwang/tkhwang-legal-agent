@@ -103,8 +103,43 @@ Behaviour checks: R1·R2·R4는 자동 테스트, R3·R5는 실제 모델과 자
 
 - 2026-12-26 · 사용자 결정 [2] 슬라이스 순서 → 슬라이스 3(LLM 답변)을 슬라이스 2(평가)보다 먼저 한다 · 두 슬라이스는 서로 의존하지 않는다
 - 2026-12-26 · 사용자 요청 [1] 일상어 질문에 답하지 못함 → LLM이 만든 검색어를 더해 검색한다 · "대통령은 2번 할 수 있어?"의 제70조가 19위여서 LLM에 전달되지 않았다
+- 2026-12-26 · 최종 검증 [2] 답변 가능 여부를 판정하는 순서 → 문장을 쓴 뒤에 판정한다 · 먼저 판정하면 대통령 월급 질문에 20번 중 6번 "규정되어 있지 않다"고 답했고, 바꾼 뒤에는 0번이다
 
 ## Discovered
 
-- 답이 없는 질문에 가끔 근거 없음 대신 "조문에 규정되어 있지 않다"는 문장으로 답한다 (대통령 월급 10번 중 2번) · `harness/internal/llm/openai.go` · 로드맵 2번의 답변 보류 개선에서 다룬다
 - 슬라이스 2의 평가는 LLM 없이 검색 API만 재므로 LLM 검색어의 효과는 점수에 나타나지 않는다 · `evals/` · 로드맵 3번에서 함께 비교한다
+
+## Verification
+run: 2026-12-26 20:29 · mode: fix · stale: no · audit: self
+fixes: 감사에서 나온 A1, A2를 고치고 다시 확인함
+
+| package | check | command | result |
+|---|---|---|---|
+| retrieval | lint, format, type, test | `mise run check:retrieval` | pass (34) |
+| evals | lint, format, type, test | `mise run check:evals` | pass (6) |
+| harness | format, vet, test, build | `mise run check:harness` | pass |
+| web | type, lint, format, test, build | `mise run check:web` | pass (11) |
+| contracts, CI 파일 | 규격, actionlint | `mise run check:contracts`, `check:ci` | pass |
+
+| R-id | 확인 방법 | result | evidence |
+|---|---|---|---|
+| R1 | 헌법 다시 수집 | pass | 131개, 저장된 파일과 완전히 같음 |
+| R2 | 자동 테스트 | pass | `retrieval/tests/test_app.py`, `test_bm25.py` |
+| R3 | 실제 모델 | pass | 탄핵소추 질문 → 3분의 2 이상, 제65조 |
+| R4 | 자동 테스트 | pass | `harness/internal/ask/ask_test.go` 거짓 인용 제거 |
+| R5 | 실제 모델 | pass | 대통령 월급 20번 중 20번 근거 없음, 답이 있는 질문 29번은 모두 답함 |
+| R6 | 브라우저 | pass | 인용 1 → 제65조 원문 (이후 웹 코드 변경 없음) |
+| R7 | 브라우저, HTTP | pass | 검색 중단, 키 없음, 잘못된 키(502 llm_unavailable), 시간 초과 테스트 |
+| R8 | 평가 실행 | pass | Recall@5 0.80, MRR 0.75, 두 번 실행해 같음 |
+| R9 | 브라우저 | pass | 질문 전부터 안내 문구가 보임 |
+
+### Audit
+tasks 12/12 done · R-ids 9/9 complete · Quality bar met
+
+| # | kind | R-id | where | finding | result |
+|---|---|---|---|---|---|
+| A1 | requirement | R5 | `harness/internal/llm/openai.go` | 답이 없는 질문에 가끔 "규정되어 있지 않다"는 문장으로 답함 | fail → 고침 |
+| A2 | hygiene | — | `harness/internal/retrieval/client.go` | 쓰지 않는 `Health` | fail → 삭제함 |
+| A3 | note | R4 | `harness/internal/ask/ask.go` | 인용이 모두 지워진 문장도 다른 문장에 인용이 있으면 번호 없이 보인다 | 로드맵 2번의 인용 검증에서 다룸 |
+
+CI는 push하기 전이라 아직 실행되지 않았다.

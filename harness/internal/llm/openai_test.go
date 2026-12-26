@@ -62,7 +62,7 @@ func TestAnswerSendsSourcesAndReturnsDraft(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
 			t.Error(err)
 		}
-		respond(http.StatusOK, message("completed", outputText(`{"answerable":true,"sentences":[{"text":"3분의 2입니다.","citations":["constitution:65"]}]}`)))(w, r)
+		respond(http.StatusOK, message("completed", outputText(`{"sentences":[{"text":"3분의 2입니다.","citations":["constitution:65"]}],"states_answer":true}`)))(w, r)
 	})
 
 	draft, err := client.Answer(t.Context(), "몇 명이 찬성해야 하나?", sources)
@@ -119,11 +119,11 @@ func TestAnswerReportsUnusableResponses(t *testing.T) {
 		body string
 		want error
 	}{
-		"refusal":            {message("completed", `{"type":"refusal","refusal":"no"}`), ErrRefused},
-		"cut off":            {message("incomplete", outputText(`{"answerable":true,"sent`)), ErrInvalidResponse},
-		"not json":           {message("completed", outputText("3분의 2입니다.")), ErrInvalidResponse},
-		"missing answerable": {message("completed", outputText(`{"sentences":[]}`)), ErrInvalidResponse},
-		"empty output":       {`{"id":"r","object":"response","status":"completed","output":[]}`, ErrInvalidResponse},
+		"refusal":               {message("completed", `{"type":"refusal","refusal":"no"}`), ErrRefused},
+		"cut off":               {message("incomplete", outputText(`{"sent`)), ErrInvalidResponse},
+		"not json":              {message("completed", outputText("3분의 2입니다.")), ErrInvalidResponse},
+		"missing states_answer": {message("completed", outputText(`{"sentences":[]}`)), ErrInvalidResponse},
+		"empty output":          {`{"id":"r","object":"response","status":"completed","output":[]}`, ErrInvalidResponse},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
