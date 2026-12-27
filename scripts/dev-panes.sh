@@ -10,7 +10,7 @@
 #   └──────────┴───────────────┘
 set -euo pipefail
 
-root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 PATH="$PATH:$HOME/.local/bin"
 
 die() {
@@ -31,7 +31,7 @@ for port in "${RETRIEVAL_PORT:-8000}" "${harness_addr##*:}" 5173; do
     busy="$busy $port"
   fi
 done
-[ -z "$busy" ] || die "이미 사용 중인 포트:$busy. 실행 중인 개발 서버를 먼저 끄세요."
+[ -z "$busy" ] || die "이미 사용 중인 포트:$busy. 그 서버를 켠 worktree에서 mise run dev:down을 실행하세요."
 
 [ -f "$root/.env" ] || echo "dev-panes: .env가 없습니다. .env.example을 복사해 값을 채우세요." >&2
 
@@ -76,6 +76,7 @@ equalize || echo "dev-panes: 높이를 맞추지 못했습니다. 서버는 그�
 
 # 셸에 명령을 입력하는 방식이라 Ctrl+C로 끈 뒤 ↑로 다시 실행할 수 있다.
 start() {
+  hc label "$2" "dev-panes=$root" >/dev/null # dev-down.sh가 닫을 pane을 찾는 표시
   herdr-app do pane.rename "$(jq -nc --arg p "$1" --arg n "$3" '{pane: $p, name: $n}')" >/dev/null
   hc send "$2" "cd $(printf '%q' "$root") && mise run $3" >/dev/null
 }

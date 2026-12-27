@@ -55,7 +55,7 @@ mise run dev:harness         # 터미널 2: 하네스 서버
 mise run dev:web             # 터미널 3: http://localhost:5173
 ```
 
-Herdr를 쓴다면 `mise run dev` 하나로 현재 터미널 오른쪽을 3등분해 세 서버를 모두 실행합니다.
+Herdr를 쓴다면 `mise run dev` 하나로 현재 터미널 오른쪽을 3등분해 세 서버를 모두 실행합니다. `mise run dev:down`은 이 worktree의 서버를 끄고 그 창을 닫습니다.
 
 `mise tasks`로 전체 명령을 볼 수 있습니다. 포트를 바꾸려면 검색 서버는 `RETRIEVAL_PORT`, 하네스는 `HARNESS_ADDR`와 `RETRIEVAL_URL`, 웹은 `HARNESS_URL`을 설정합니다. 답변 모델은 `.env`의 `OPENAI_MODEL`로 바꿉니다.
 
