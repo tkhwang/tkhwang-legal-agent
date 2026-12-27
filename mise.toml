@@ -104,6 +104,10 @@ run = [
   "cd web && npm run format",
 ]
 
+[tasks.dev]
+description = "Herdr 오른쪽을 3등분해 개발 서버 셋을 모두 실행"
+run = "scripts/dev-panes.sh"
+
 [tasks."dev:retrieval"]
 description = "검색 서버 실행 (포트: RETRIEVAL_PORT, 기본 8000)"
 dir = "retrieval"
