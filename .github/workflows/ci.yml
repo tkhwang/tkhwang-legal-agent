@@ -19,6 +19,7 @@ jobs:
     outputs:
       retrieval: ${{ steps.filter.outputs.retrieval }}
       harness: ${{ steps.filter.outputs.harness }}
+      web: ${{ steps.filter.outputs.web }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -33,9 +34,13 @@ jobs:
             retrieval:
               - *shared
               - retrieval/**
+              - evals/**
             harness:
               - *shared
               - harness/**
+            web:
+              - *shared
+              - web/**
 
   workflows:
     runs-on: ubuntu-latest
@@ -57,6 +62,7 @@ jobs:
           install_args: uv
       - run: mise run check:contracts
       - run: mise run check:retrieval
+      - run: mise run check:evals
 
   harness:
     needs: changes
@@ -68,3 +74,16 @@ jobs:
         with:
           install_args: go
       - run: mise run check:harness
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: node
+      - run: npm ci
+        working-directory: web
+      - run: mise run check:web

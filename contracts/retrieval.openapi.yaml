@@ -16,8 +16,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+  /search:
+    post:
+      summary: 관련 조문 검색
+      operationId: searchProvisions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
     Health:
       properties:
         status:
@@ -28,3 +60,124 @@ components:
       required:
       - status
       title: Health
+    SearchHit:
+      properties:
+        id:
+          type: string
+          title: Id
+        label:
+          type: string
+          title: Label
+        heading:
+          type: string
+          title: Heading
+        effective_date:
+          type: string
+          title: Effective Date
+        text:
+          type: string
+          title: Text
+        units:
+          items:
+            $ref: '#/components/schemas/Unit'
+          type: array
+          title: Units
+          default: []
+        law_title:
+          type: string
+          title: Law Title
+        source:
+          type: string
+          title: Source
+        score:
+          type: number
+          title: Score
+      type: object
+      required:
+      - id
+      - label
+      - heading
+      - effective_date
+      - text
+      - law_title
+      - source
+      - score
+      title: SearchHit
+    SearchRequest:
+      properties:
+        query:
+          type: string
+          maxLength: 500
+          minLength: 1
+          title: Query
+        top_k:
+          type: integer
+          maximum: 20.0
+          minimum: 1.0
+          title: Top K
+          default: 5
+      type: object
+      required:
+      - query
+      title: SearchRequest
+    SearchResponse:
+      properties:
+        hits:
+          items:
+            $ref: '#/components/schemas/SearchHit'
+          type: array
+          title: Hits
+      type: object
+      required:
+      - hits
+      title: SearchResponse
+    Unit:
+      properties:
+        id:
+          type: string
+          title: Id
+        label:
+          type: string
+          title: Label
+        text:
+          type: string
+          title: Text
+        units:
+          items:
+            $ref: '#/components/schemas/Unit'
+          type: array
+          title: Units
+          default: []
+      type: object
+      required:
+      - id
+      - label
+      - text
+      title: Unit
+      description: 조 아래의 항 또는 호.
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
